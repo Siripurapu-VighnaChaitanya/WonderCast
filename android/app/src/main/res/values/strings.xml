@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">WonderCast</string>
+    <string name="accessibility_service_description">Enables WonderCast to receive remote clicks, swipes, and navigation actions from your authorized laptop.</string>
+</resources>

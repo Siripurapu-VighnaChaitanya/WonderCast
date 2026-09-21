@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WonderCast • Secure Remote Mobile Control</title>
+  <meta name="description" content="Secure, zero-install, free remote access and control for Android devices from any laptop browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+</head>
+<body class="dark-theme">
+  <!-- Background Glow & Mesh -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-grid"></div>
+
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="/static/images/logo.png" alt="WonderCast Logo" width="36" height="36" style="border-radius: 9px; object-fit: cover;">
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">WonderCast</span>
+        <span class="brand-badge">P2P SECURE</span>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <div id="connectionStatusBadge" class="status-badge status-idle">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready to Connect</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    <!-- View 1: PIN Entry Screen (Default) -->
+    <section id="pinEntryView" class="view-panel active-view">
+      <div class="card glass-card pin-card">
+        <div class="card-icon-wrapper" style="overflow: hidden; padding: 0;">
+          <img src="/static/images/logo.png" alt="WonderCast Icon" width="64" height="64" style="object-fit: cover; border-radius: 18px;">
+        </div>
+        
+        <h1 class="card-title">Connect to Your Phone</h1>
+        <p class="card-subtitle">Open the <strong>WonderCast</strong> app on your Android device and enter the 6-digit access code displayed on your phone.</p>
+
+        <form id="pinForm" class="pin-form" autocomplete="off">
+          <div class="pin-inputs-container">
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*" autofocus>
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*">
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*">
+            <span class="pin-separator">-</span>
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*">
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*">
+            <input type="text" maxlength="1" class="pin-digit" inputmode="numeric" pattern="[0-9]*">
+          </div>
+
+          <div id="pinErrorMessage" class="error-banner hidden"></div>
+
+          <button type="submit" id="connectBtn" class="btn btn-primary btn-glow">
+            <span class="btn-text">Connect Device</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Feature Pills -->
+        <div class="features-row">
+          <div class="feature-tag">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>DTLS 1.3 Encrypted</span>
+          </div>
+          <div class="feature-tag">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+            <span>3-Min Auto Expiry</span>
+          </div>
+          <div class="feature-tag">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Direct P2P &lt; 50ms</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Live Remote Control Screen -->
+    <section id="remoteControlView" class="view-panel hidden-view">
+      <div class="remote-layout">
+        <!-- Left Stage: Phone Screen & On-Screen Controls -->
+        <div class="phone-stage-wrapper">
+          <!-- Top Floating Action Bar -->
+          <div class="top-action-bar">
+            <button id="btnQuickSettingsTop" class="top-pill-btn highlight-qs" title="Open Quick Settings Panel (Q)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>⚡ Quick Settings</span>
+            </button>
+            <button id="btnNotificationsTop" class="top-pill-btn" title="Open Notifications Shade (N)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span>🔔 Notifications</span>
+            </button>
+            <button id="btnPowerTop" class="top-pill-btn" title="Lock / Wake Screen">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+              <span>Power</span>
+            </button>
+          </div>
+
+          <!-- Smartphone Hardware Bezel Frame -->
+          <div class="phone-frame" id="phoneFrame">
+            <!-- Dynamic Island / Punch Hole -->
+            <div class="phone-notch">
+              <div class="camera-lens"></div>
+            </div>
+
+            <!-- FLAG_SECURE Warning Overlay (Problem 1) -->
+            <div id="flagSecureOverlay" class="secure-screen-overlay hidden">
+              <div class="secure-icon">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#f59e0b" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h3>Protected Screen Active</h3>
+              <p>Android security policy (FLAG_SECURE) has hidden this screen for your privacy.</p>
+            </div>
+
+            <!-- Touch Ripple & Virtual Cursor -->
+            <div id="touchRipple" class="touch-ripple"></div>
+
+            <!-- Video Stream Element -->
+            <video id="remoteVideo" autoplay playsinline muted></video>
+
+            <!-- Touch / Click Interaction Overlay Surface -->
+            <div id="touchSurface" class="touch-surface" tabindex="0"></div>
+          </div>
+
+          <!-- Bottom Unified Navigation & Page Flip Dock -->
+          <div class="bottom-control-dock">
+            <button id="btnPrevPageDock" class="dock-btn page-btn" title="Previous Page (Left Arrow / Drag Right)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Prev</span>
+            </button>
+            <div class="dock-divider"></div>
+            <button id="btnRecentsBottom" class="dock-btn nav-btn" title="Recent Apps (Recents)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/></svg>
+            </button>
+            <button id="btnHomeBottom" class="dock-btn nav-btn primary-nav" title="Home Screen">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="7"/></svg>
+            </button>
+            <button id="btnBackBottom" class="dock-btn nav-btn" title="Back (Esc)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="dock-divider"></div>
+            <button id="btnNextPageDock" class="dock-btn page-btn" title="Next Page (Right Arrow / Drag Left)">
+              <span>Next</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Side Control Bar -->
+        <aside class="control-sidebar glass-card">
+          <div class="sidebar-header">
+            <div class="sidebar-brand-row">
+              <span class="live-dot"></span>
+              <h3>Device Manager</h3>
+            </div>
+            <span class="active-badge">ACTIVE</span>
+          </div>
+
+          <!-- Network Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">LATENCY</span>
+              <span id="metricLatency" class="metric-value">-- ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">STREAM</span>
+              <span id="metricFps" class="metric-value">720p 30fps</span>
+            </div>
+            <div class="metric-card full-span">
+              <span class="metric-label">ENCRYPTION</span>
+              <span class="metric-value text-green">DTLS-SRTP • P2P Direct</span>
+            </div>
+          </div>
+
+          <!-- Page & Scroll Gestures -->
+          <div class="control-group">
+            <label class="group-title">PAGE & SCROLL (ARROWS)</label>
+            <div class="nav-buttons-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 8px;">
+              <button id="btnPrevPage" class="ctrl-btn highlight-page" title="Previous Page (Left Arrow / Drag Right)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>◀ Prev Page</span>
+              </button>
+              <button id="btnNextPage" class="ctrl-btn highlight-page" title="Next Page (Right Arrow / Drag Left)">
+                <span>Next Page ▶</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+            </div>
+            <div class="nav-buttons-grid" style="grid-template-columns: repeat(2, 1fr);">
+              <button id="btnScrollUp" class="ctrl-btn-compact" title="Scroll Up (Up Arrow / Wheel Up)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                <span>Scroll Up</span>
+              </button>
+              <button id="btnScrollDown" class="ctrl-btn-compact" title="Scroll Down (Down Arrow / Wheel Down)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                <span>Scroll Down</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Hardware Actions -->
+          <div class="control-group">
+            <label class="group-title">DEVICE CONTROLS & PANELS</label>
+            <div class="device-actions-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 8px;">
+              <button id="btnQuickSettings" class="ctrl-btn highlight-qs" title="Open Quick Settings Panel (Q)">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#f59e0b" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>⚡ Quick Settings</span>
+              </button>
+              <button id="btnNotifications" class="ctrl-btn" title="Pull Down Notifications Shade (N)">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>🔔 Notifications</span>
+              </button>
+            </div>
+            <div class="device-actions-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <button id="btnPower" class="ctrl-btn-compact" title="Lock / Wake Screen">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                <span>Power</span>
+              </button>
+              <button id="btnVolUp" class="ctrl-btn-compact" title="Volume Up">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Vol +</span>
+              </button>
+              <button id="btnVolDown" class="ctrl-btn-compact" title="Volume Down">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Vol -</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Typing Text Box (Helper for sending text to phone) -->
+          <div class="control-group">
+            <label class="group-title">SEND TEXT / CLIPBOARD</label>
+            <div class="text-input-row">
+              <input type="text" id="quickTextInput" placeholder="Type message or URL..." class="form-input">
+              <button id="btnSendText" class="btn btn-secondary">Send</button>
+            </div>
+          </div>
+
+          <!-- Disconnect Emergency Button -->
+          <div class="sidebar-footer">
+            <button id="btnDisconnect" class="btn btn-danger">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>End Remote Session</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/webrtc.js"></script>
+  <script src="/static/js/controller.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

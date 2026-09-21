@@ -1,0 +1,27 @@
+# Android & Gradle
+.gradle/
+**/build/
+*.apk
+*.aab
+.idea/
+*.iml
+local.properties
+.cxx/
+captures/
+
+# Python & Environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.pytest_cache/
+
+# Screencaps & Temporary testing artifacts in root
+/*.png
+/*.jpg
+/*.log
+
+# OS generated
+Thumbs.db
+.DS_Store
