@@ -81,10 +81,15 @@ fun MainScreen(
     onStartStreaming: (pin: String, serverUrl: String, resultCode: Int, data: Intent) -> Unit,
     onStopStreaming: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("wondercast_prefs", Context.MODE_PRIVATE) }
+
     var pin by remember { mutableStateOf(generateRandomPin()) }
     var secondsRemaining by remember { mutableStateOf(180) }
     var isStreaming by remember { mutableStateOf(false) }
-    var serverUrl by remember { mutableStateOf("ws://127.0.0.1:8000") }
+    var serverUrl by remember { 
+        mutableStateOf(prefs.getString("saved_server_url", "ws://172.30.116.187:8000") ?: "ws://172.30.116.187:8000") 
+    }
     var isAccessibilityActive by remember { mutableStateOf(false) }
 
     // Check accessibility status
@@ -113,6 +118,7 @@ fun MainScreen(
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             isStreaming = true
             val cleanUrl = serverUrl.trim().replace("\r", "").replace("\n", "").trimEnd('/')
+            prefs.edit().putString("saved_server_url", cleanUrl).apply()
             onStartStreaming(pin, cleanUrl, result.resultCode, result.data!!)
         }
     }

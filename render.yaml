@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: wondercast
+    runtime: python
+    buildCommand: "pip install -r server/requirements.txt"
+    startCommand: "uvicorn server.main:app --host 0.0.0.0 --port $PORT"
+    plan: free
