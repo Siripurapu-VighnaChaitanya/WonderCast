@@ -87,8 +87,15 @@ fun MainScreen(
     var pin by remember { mutableStateOf(generateRandomPin()) }
     var secondsRemaining by remember { mutableStateOf(180) }
     var isStreaming by remember { mutableStateOf(false) }
+    val defaultCloudUrl = "wss://wondercast.onrender.com"
     var serverUrl by remember { 
-        mutableStateOf(prefs.getString("saved_server_url", "ws://172.30.116.187:8000") ?: "ws://172.30.116.187:8000") 
+        val saved = prefs.getString("saved_server_url", null)
+        val initialUrl = if (saved.isNullOrBlank() || saved.contains("172.30.") || saved.contains("127.0.0.1") || saved.contains("10.0.2.2")) {
+            defaultCloudUrl
+        } else {
+            saved
+        }
+        mutableStateOf(initialUrl) 
     }
     var isAccessibilityActive by remember { mutableStateOf(false) }
 
